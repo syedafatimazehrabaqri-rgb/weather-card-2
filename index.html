@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Weather Card</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Barlow+Semi+Condensed:wght@600;700&display=swap');
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 22px;
+    background: linear-gradient(180deg, #dfe6ea 0%, #c9d2d8 100%);
+    font-family: 'Space Mono', monospace;
+  }
+
+  .card {
+    position: relative;
+    width: 420px;
+    height: 260px;
+    border-radius: 22px;
+    padding: 26px 28px;
+    box-sizing: border-box;
+    color: #ffffff;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    box-shadow:
+      0 25px 40px -10px rgba(0,0,0,0.35),
+      0 10px 15px -5px rgba(0,0,0,0.25);
+    transition: background 0.6s ease;
+  }
+
+  /* Summer theme: temp <= 40 */
+  .card.summer {
+    background: linear-gradient(155deg, #ff9d3d 0%, #ff6f3c 55%, #ffb347 100%);
+  }
+
+  /* Winter theme: temp > 40 */
+  .card.winter {
+    background: linear-gradient(155deg, #2b4d68 0%, #1c3a52 55%, #3d6a8a 100%);
+  }
+
+  .card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .location {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-family: 'Barlow Semi Condensed', sans-serif;
+    font-weight: 700;
+    font-size: 20px;
+    letter-spacing: 1px;
+  }
+
+  .pin {
+    width: 0;
+    height: 0;
+    border-style: solid;
+    border-width: 0 16px 16px 0;
+    border-color: transparent #ffffff transparent transparent;
+    border-radius: 3px;
+  }
+
+  .season-label {
+    font-family: 'Barlow Semi Condensed', sans-serif;
+    font-weight: 600;
+    font-size: 17px;
+    color: #f2f2f2;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+
+  .icon-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 6px;
+  }
+
+  .weather-icon {
+    width: 52px;
+    height: 52px;
+  }
+
+  .condition {
+    font-family: 'Barlow Semi Condensed', sans-serif;
+    font-size: 16px;
+    opacity: 0.9;
+    text-align: right;
+  }
+
+  .temp-block {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+  }
+
+  .temp {
+    font-size: 48px;
+    letter-spacing: 1px;
+    font-weight: 700;
+  }
+
+  .unit {
+    font-size: 20px;
+    opacity: 0.85;
+  }
+
+  .card-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+  }
+
+  .date {
+    font-family: 'Barlow Semi Condensed', sans-serif;
+    font-weight: 600;
+    font-size: 15px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: #f5f5f5;
+  }
+
+  .theme-tag {
+    text-align: right;
+    font-size: 13px;
+    opacity: 0.9;
+  }
+  .theme-tag .label {
+    font-size: 8px;
+    line-height: 1.1;
+    display: inline-block;
+    vertical-align: middle;
+    margin-right: 4px;
+    opacity: 0.8;
+  }
+
+  /* Controls */
+  .controls {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    font-family: 'Barlow Semi Condensed', sans-serif;
+  }
+
+  .controls input {
+    width: 90px;
+    padding: 8px 10px;
+    border-radius: 8px;
+    border: 1px solid #aab4bb;
+    font-size: 16px;
+    font-family: 'Space Mono', monospace;
+    text-align: center;
+  }
+
+  .controls button {
+    padding: 9px 18px;
+    border-radius: 8px;
+    border: none;
+    background: #2c2c2e;
+    color: white;
+    font-size: 15px;
+    font-family: 'Barlow Semi Condensed', sans-serif;
+    font-weight: 600;
+    cursor: pointer;
+    letter-spacing: 0.5px;
+  }
+  .controls button:hover {
+    background: #444;
+  }
+
+  .controls label {
+    font-size: 14px;
+    color: #4a4a4a;
+  }
+</style>
+</head>
+<body>
+
+  <div class="card summer" id="weatherCard">
+    <div class="card-header">
+      <div class="location"><span class="pin"></span>YOUR CITY</div>
+      <div class="season-label" id="seasonLabel">Summer Card</div>
+    </div>
+
+    <div class="icon-row">
+      <svg class="weather-icon" id="weatherIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></svg>
+      <div class="condition" id="conditionText">Clear &amp; Sunny</div>
+    </div>
+
+    <div class="temp-block">
+      <span class="temp" id="tempValue">32</span><span class="unit">°F</span>
+    </div>
+
+    <div class="card-footer">
+      <div class="date" id="dateText">TODAY</div>
+      <div class="theme-tag"><span class="label">TEMP<br/>MODE</span><span id="modeText">≤ 40°F</span></div>
+    </div>
+  </div>
+
+  <div class="controls">
+    <label for="tempInput">Temperature (°F):</label>
+    <input type="number" id="tempInput" value="32">
+    <button onclick="updateCard()">Check Weather</button>
+  </div>
+
+  <script>
+    const sunIcon = `
+      <circle cx="12" cy="12" r="4"></circle>
+      <line x1="12" y1="2" x2="12" y2="4"></line>
+      <line x1="12" y1="20" x2="12" y2="22"></line>
+      <line x1="4.2" y1="4.2" x2="5.6" y2="5.6"></line>
+      <line x1="18.4" y1="18.4" x2="19.8" y2="19.8"></line>
+      <line x1="2" y1="12" x2="4" y2="12"></line>
+      <line x1="20" y1="12" x2="22" y2="12"></line>
+      <line x1="4.2" y1="19.8" x2="5.6" y2="18.4"></line>
+      <line x1="18.4" y1="5.6" x2="19.8" y2="4.2"></line>
+    `;
+
+    const snowIcon = `
+      <line x1="12" y1="2" x2="12" y2="22"></line>
+      <line x1="4" y1="7" x2="20" y2="17"></line>
+      <line x1="20" y1="7" x2="4" y2="17"></line>
+      <line x1="12" y1="2" x2="9" y2="5"></line>
+      <line x1="12" y1="2" x2="15" y2="5"></line>
+      <line x1="12" y1="22" x2="9" y2="19"></line>
+      <line x1="12" y1="22" x2="15" y2="19"></line>
+    `;
+
+    function updateCard() {
+      const tempInput = document.getElementById('tempInput');
+      const temp = parseFloat(tempInput.value);
+
+      const card = document.getElementById('weatherCard');
+      const seasonLabel = document.getElementById('seasonLabel');
+      const conditionText = document.getElementById('conditionText');
+      const tempValue = document.getElementById('tempValue');
+      const weatherIcon = document.getElementById('weatherIcon');
+      const modeText = document.getElementById('modeText');
+
+      if (isNaN(temp)) {
+        alert('Please enter a valid temperature.');
+        return;
+      }
+
+      tempValue.textContent = temp;
+
+      // Core if/else logic:
+      // temp <= 40  -> Summer card
+      // temp > 40   -> Winter card
+      if (temp <= 40) {
+        card.classList.remove('winter');
+        card.classList.add('summer');
+        seasonLabel.textContent = 'Summer Card';
+        conditionText.textContent = 'Clear & Sunny';
+        weatherIcon.innerHTML = sunIcon;
+        modeText.textContent = '≤ 40°F';
+      } else {
+        card.classList.remove('summer');
+        card.classList.add('winter');
+        seasonLabel.textContent = 'Winter Card';
+        conditionText.textContent = 'Cold & Snowy';
+        weatherIcon.innerHTML = snowIcon;
+        modeText.textContent = '> 40°F';
+      }
+    }
+
+    // initialize icon on load
+    updateCard();
+  </script>
+
+</body>
+</html>
